@@ -6,12 +6,21 @@ on:
         type: boolean
         required: false
         default: true
+      build_config:
+        type: string
+        required: false
+        default: ""
 
   workflow_dispatch:
 
+concurrency:
+  group: build-modules-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   run:
-    permissions: write-all
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/setup-java@v5
@@ -25,14 +34,34 @@ jobs:
           fetch-depth: 0
           submodules: true
 
+      - name: Get previous build log
+        run: |
+          if git show origin/update:build.md > "$RUNNER_TEMP/previous-build.md" 2>/dev/null; then
+            :
+          else
+            : > "$RUNNER_TEMP/previous-build.md"
+          fi
+
       - name: Update config
         if: ${{ inputs.from_ci }}
+        env:
+          BUILD_CONFIG: ${{ inputs.build_config }}
         run: |
-          if git checkout origin/update build.md; then
-            UPDATE_CFG=$(./build.sh config.toml --config-update)
-            if [ "$UPDATE_CFG" ]; then
-              echo "$UPDATE_CFG" > config.json
+          if git cat-file -e origin/update:build-meta.json 2>/dev/null; then
+            git show origin/update:build-meta.json > build-meta.json
+            if [ -n "$BUILD_CONFIG" ]; then
+              printf '%s\n' "$BUILD_CONFIG" > config.json
+            else
+              UPDATE_CFG=$(./build.sh config.toml --config-update)
+              if [ -z "$UPDATE_CFG" ]; then
+                echo "::error::No updated build config was provided; refusing to build every configured profile."
+                exit 1
+              fi
+              echo "'$UPDATE_CFG'"
+              printf '%s\n' "$UPDATE_CFG" > config.json
             fi
+          elif [ -n "$BUILD_CONFIG" ]; then
+            printf '%s\n' "$BUILD_CONFIG" > config.json
           fi
 
       - name: Get next version code
@@ -40,9 +69,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG=$(gh release list -L 1 | awk -F '\t' '{print $3}')
-          if [ -z "$TAG" ]; then TAG=0; fi
-          echo "NEXT_VER_CODE=$((TAG + 1))" >> $GITHUB_OUTPUT
+          TAG=$(gh release list -L 1 --json tagName --jq '.[0].tagName // "0"')
+          echo "NEXT_VER_CODE=$((TAG + 1))" >> "$GITHUB_OUTPUT"
 
       - name: Build modules/APKs
         run: if [ -f "config.json" ]; then ./build.sh config.json; else ./build.sh config.toml; fi
@@ -50,6 +78,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: $GITHUB_REPOSITORY
           NEXT_VER_CODE: ${{ steps.next_ver_code.outputs.NEXT_VER_CODE }}
+          PREVIOUS_BUILD_LOG: ${{ runner.temp }}/previous-build.md
 
       - name: Get output
         id: get_output
@@ -59,6 +88,7 @@ jobs:
           cat build.md >> "$GITHUB_OUTPUT"
           echo "${DELIM}" >> "$GITHUB_OUTPUT"
           cp -f build.md build.tmp
+          cp -f build-meta.json build-meta.tmp
       
       - name: Upload release
         env:
@@ -66,11 +96,12 @@ jobs:
           TAG: ${{ steps.next_ver_code.outputs.NEXT_VER_CODE }}
           BODY: ${{ steps.get_output.outputs.BUILD_LOG }}
         run: |
+          ls -lh ./build/*
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release edit "$TAG" --title "Anddea RVX Morphed" --notes "$BODY"
+            gh release edit "$TAG" --title "Anddea RVX Reseamed" --notes "$BODY"
             gh release upload "$TAG" ./build/* --clobber
           else
-            gh release create "$TAG" ./build/* --title "Anddea RVX Morphed" --notes "$BODY"
+            gh release create "$TAG" ./build/* --title "Anddea RVX Reseamed" --notes "$BODY"
           fi
 
       - name: Update modules changelog and update json
@@ -78,6 +109,14 @@ jobs:
         run: |
           git checkout -f update || git switch --discard-changes --orphan update
           cp -f build.tmp build.md
+          if [ -f build-meta.json ]; then
+            jq -s '.[0] as $old | .[1] as $new
+              | {patches: ($old.patches * $new.patches), cli: ($old.cli * $new.cli)}' \
+              build-meta.json build-meta.tmp > build-meta.merged
+            mv -f build-meta.merged build-meta.json
+          else
+            cp -f build-meta.tmp build-meta.json
+          fi
           get_update_json() {
             echo "{
             \"version\": \"$1\",
@@ -108,6 +147,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
       
           git add build.md *-update.json
+          git add -f build-meta.json
       
           if ! git diff --cached --quiet; then
             git commit -m "Bump version ${{ steps.next_ver_code.outputs.NEXT_VER_CODE }}"
