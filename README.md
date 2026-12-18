@@ -1,87 +1,52 @@
-# ReVanced Extended Module
+# ReVanced Magisk Module
 
-This project builds patched APKs and Magisk/KernelSU modules for YouTube and
-YouTube Music from the ReVanced Extended and Reseam ecosystem.
+Extensive ReVanced builder  
 
-Get the [latest CI release](https://github.com/Tenn888/revanced-extended-module/releases).
+Use [**zygisk-detach**](https://github.com/j-hc/zygisk-detach) to detach YouTube and YT Music from Play Store if you are using magisk modules. 
 
-## Latest downloads
-
-Each link points to the latest successful build available for that profile.
-
-| Build | NonRoot | Root |
-| :--- | :---: | :---: |
-| `youtube-revanced-extended-v21.45.90-all` | [APK](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-revanced-extended-v21.45.90-all.apk) | [ZIP](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-revanced-extended-module-v21.45.90-all.zip) |
-| `youtube-revanced-extended-v21.39.525-all` | [APK](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-revanced-extended-v21.39.525-all.apk) | [ZIP](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-revanced-extended-module-v21.39.525-all.zip) |
-| `youtube-revanced-extended-v21.13.164-all` | [APK](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-revanced-extended-v21.13.164-all.apk) | [ZIP](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-revanced-extended-module-v21.13.164-all.zip) |
-| `youtube-revanced-extended-v20.21.37-all` | [APK](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-revanced-extended-v20.21.37-all.apk) | [ZIP](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-revanced-extended-module-v20.21.37-all.zip) |
-| `youtube-revanced-extended-v20.05.46-all` | [APK](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-revanced-extended-v20.05.46-all.apk) | [ZIP](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-revanced-extended-module-v20.05.46-all.zip) |
-| `youtube-revanced-extended-v19.28.42-all` | [APK](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-revanced-extended-v19.28.42-all.apk) | [ZIP](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-revanced-extended-module-v19.28.42-all.zip) |
-| `youtube-reseam-v21.40.166-all` | [APK](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-reseam-v21.40.166-all.apk) | [ZIP](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-reseam-module-v21.40.166-all.zip) |
-| `youtube-music-revanced-extended-v9.45.51-arm64-v8a` | [APK](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-music-revanced-extended-v9.45.51-arm64-v8a.apk) | [ZIP](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-music-revanced-extended-module-v9.45.51-arm64-v8a.zip) |
-| `youtube-music-revanced-extended-v9.45.51-arm-v7a` | [APK](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-music-revanced-extended-v9.45.51-arm-v7a.apk) | [ZIP](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-music-revanced-extended-module-v9.45.51-arm-v7a.zip) |
-| `youtube-music-revanced-extended-v9.40.51-arm64-v8a` | [APK](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-music-revanced-extended-v9.40.51-arm64-v8a.apk) | [ZIP](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-music-revanced-extended-module-v9.40.51-arm64-v8a.zip) |
-| `youtube-music-revanced-extended-v9.40.51-arm-v7a` | [APK](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-music-revanced-extended-v9.40.51-arm-v7a.apk) | [ZIP](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-music-revanced-extended-module-v9.40.51-arm-v7a.zip) |
-| `youtube-music-revanced-extended-v9.15.51-arm64-v8a` | [APK](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-music-revanced-extended-v9.15.51-arm64-v8a.apk) | [ZIP](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-music-revanced-extended-module-v9.15.51-arm64-v8a.zip) |
-| `youtube-music-revanced-extended-v9.15.51-arm-v7a` | [APK](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-music-revanced-extended-v9.15.51-arm-v7a.apk) | [ZIP](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-music-revanced-extended-module-v9.15.51-arm-v7a.zip) |
-| `youtube-music-revanced-extended-v8.30.54-arm64-v8a` | [APK](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-music-revanced-extended-v8.30.54-arm64-v8a.apk) | [ZIP](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-music-revanced-extended-module-v8.30.54-arm64-v8a.zip) |
-| `youtube-music-revanced-extended-v8.30.54-arm-v7a` | [APK](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-music-revanced-extended-v8.30.54-arm-v7a.apk) | [ZIP](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-music-revanced-extended-module-v8.30.54-arm-v7a.zip) |
-| `youtube-music-revanced-extended-v7.25.53-arm64-v8a` | [APK](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-music-revanced-extended-v7.25.53-arm64-v8a.apk) | [ZIP](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-music-revanced-extended-module-v7.25.53-arm64-v8a.zip) |
-| `youtube-music-revanced-extended-v7.25.53-arm-v7a` | [APK](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-music-revanced-extended-v7.25.53-arm-v7a.apk) | [ZIP](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-music-revanced-extended-module-v7.25.53-arm-v7a.zip) |
-| `youtube-music-revanced-extended-v6.20.51-arm64-v8a` | [APK](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-music-revanced-extended-v6.20.51-arm64-v8a.apk) | [ZIP](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-music-revanced-extended-module-v6.20.51-arm64-v8a.zip) |
-| `youtube-music-revanced-extended-v6.20.51-arm-v7a` | [APK](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-music-revanced-extended-v6.20.51-arm-v7a.apk) | [ZIP](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-music-revanced-extended-module-v6.20.51-arm-v7a.zip) |
-| `youtube-music-reseam-v9.40.51-arm64-v8a` | [APK](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-music-reseam-v9.40.51-arm64-v8a.apk) | [ZIP](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-music-reseam-module-v9.40.51-arm64-v8a.zip) |
-| `youtube-music-reseam-v9.40.51-arm-v7a` | [APK](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-music-reseam-v9.40.51-arm-v7a.apk) | [ZIP](https://github.com/Tenn888/revanced-extended-module/releases/download/67/youtube-music-reseam-module-v9.40.51-arm-v7a.zip) |
-
-## Installation
-
-<details>
-<summary><big>Non-root APKs</big></summary>
-
-1. Install [Reseam GmsCore](https://github.com/Reseam/gmscore/releases). It is required to sign in to a Google account and use Google services in patched apps.
-2. Download and install the matching APK from the table above.
-3. To update, install the newer APK over the existing version.
-
+<details><summary><big>Features</big></summary>
+<ul>
+ <li> Supports all present and future ReVanced apps (including projects implementing the same API)</li>
+ <li> Can build Magisk modules and non-root APKs</li>
+ <li> Updated daily with the latest versions of apps and patches</li>
+ <li> Optimizes APKs and modules for size</li>
+ <li> Modules</li>
+    <ul>
+     <li> recompile invalidated odex for faster usage</li>
+     <li> receive updates from Magisk app</li>
+     <li> do not break safetynet or trigger root detections</li>
+     <li> handle installation of the correct version of the stock app and all that</li>
+     <li> support Magisk and KernelSU</li>
+    </ul>
+</ul>
 </details>
 
-<details>
-<summary><big>Root modules</big></summary>
+## To include/exclude patches or patch other apps
 
-1. Download the matching module ZIP from the table above, flash it through Magisk or KernelSU, and reboot the device.
-2. In KernelSU, open **Superuser**, select YouTube or YouTube Music, and disable **Unmount modules**. If the **Custom** section is available, change the setting there.
-3. To update, use the root manager's update function or flash the newer ZIP over the existing module.
-4. To prevent Google Play from replacing the stock app, install [zygisk-detach](https://github.com/j-hc/zygisk-detach/releases) and detach YouTube or YouTube Music.
+ * Star the original [j-hc's repo](https://github.com/j-hc/revanced-magisk-module) :eyes:
+ * Use the j-hc's repo as a [template](https://github.com/new?template_name=revanced-magisk-module&template_owner=j-hc)
+ * Customize [`config.toml`](./config.toml) using [rvmm-config-gen](https://j-hc.github.io/rvmm-config-gen/)
+ * Run the build [workflow](../../actions/workflows/build.yml)
+ * Grab your modules and APKs from [releases](../../releases)
 
-</details>
+also see here [`CONFIG.md`](./CONFIG.md)
 
-## Troubleshooting the classic module mount method
+## If you are having trouble with the classic mount method of the modules
+such as,
+- **"Reflash needed"** error after reboots
+- **"Suspicious mount detected"** warnings from root detector apps
 
-For example:
-- **"Reflash needed"** errors after rebooting
-- **"Suspicious mount detected"** warnings from root detection apps
-
-Consider using [rvmm-zygisk-mount](https://github.com/j-hc/rvmm-zygisk-mount),
-which can provide a Zygisk-based mount and improve compatibility with modern
-root setups.
+You can consider using [rvmm-zygisk-mount](https://github.com/j-hc/rvmm-zygisk-mount)
 
 ## Building Locally
-
-### Requirements
-
-- Linux x86_64
-- Java 21
-- `curl`, `git`, `jq`, `unzip`, and `zip`
+### On Termux
+```console
+bash <(curl -sSf https://raw.githubusercontent.com/IgorTHh1337/rvx-magisk-kek/main/build-termux.sh)
+```
 
 ### On Linux
 ```console
-$ git clone https://github.com/Tenn888/revanced-extended-module --depth 1
-$ cd revanced-extended-module
+$ git clone https://github.com/IgorTHh1337/rvx-magisk-kek --depth 1
+$ cd revanced-magisk-module
 $ ./build.sh
 ```
-
-## Automated builds
-
-The GitHub Actions CI workflow checks for patch and app updates daily at 21:00 UTC.
-When updates are found, it creates a numbered release, publishes APK and module
-ZIP files, refreshes the download links in this README, and updates the module
-update JSON files on the `update` branch.
