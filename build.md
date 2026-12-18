@@ -1,13 +1,11 @@
-AnddeaYouTubeMusicRVXAPK (arm64-v8a): 9.40.51  
-AnddeaYouTubeMusicRVXAPK (arm-v7a): 9.40.51  
-AnddeaYouTubeRVXAPK: 21.39.525  
+Install [MicroG](https://github.com/Reseam/gmscore/releases) for Non-Root YouTube and YT Music APKs
+Install [zygisk-detach](https://github.com/j-hc/zygisk-detach/releases) to detach YouTube and YT Music modules from Play Store
 
-Install [ReVanced GmsCore](https://github.com/ReVanced/GmsCore/releases) or [MicroG-RE](https://github.com/WSTxda/MicroG-RE/releases) for non-root YouTube and YT Music APKs  
-Use [zygisk-detach](https://github.com/j-hc/zygisk-detach) to detach YouTube and YT Music modules from Play Store  
+Patches: [RVX](https://github.com/anddea/revanced-patches)
+CLI: [Reseam](https://github.com/Reseam/reseam)
 
-[revanced-magisk-module](https://github.com/j-hc/revanced-magisk-module)
-  
-Patches: anddea/patches-4.4.0-dev.7.mpp  
-[Changelog](https://github.com/anddea/revanced-patches/releases/tag/v4.4.0-dev.7)
+[revanced-extended-module](https://github.com/Tenn888/revanced-extended-module)
 
-CLI: MorpheApp/morphe-desktop-2.1.1-all.jar    
+AnddeaYouTubeRVXAPK, 5.0.0-dev.4
+AnddeaYouTubeMusicRVXAPK (arm64-v8a), 5.0.0-dev.4
+AnddeaYouTubeMusicRVXAPK (arm-v7a), 5.0.0-dev.4
