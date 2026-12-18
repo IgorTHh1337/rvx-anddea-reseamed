@@ -5,4 +5,6 @@
 test*
 /logs
 build.md
+build-meta.json
 cmpr
+*-temporary-files

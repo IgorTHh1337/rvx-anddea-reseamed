@@ -28,17 +28,25 @@ if ! PARALLEL_JOBS=$(toml_get "$main_config_t" parallel-jobs); then
 	if [ "$OS" = Android ]; then PARALLEL_JOBS=1; else PARALLEL_JOBS=$(nproc); fi
 fi
 PARALLEL_JOBS=1 # TODO: multiple jobs were broken by recent cli versions. and i cant bother to fix it so instead, i disable it.
-REMOVE_RV_INTEGRATIONS_CHECKS=$(toml_get "$main_config_t" remove-rv-integrations-checks) || REMOVE_RV_INTEGRATIONS_CHECKS="true"
 DEF_PATCHES_VER=$(toml_get "$main_config_t" patches-version) || DEF_PATCHES_VER="latest"
-DEF_CLI_VER=$(toml_get "$main_config_t" cli-version) || DEF_CLI_VER="latest"
-DEF_PATCHES_SRC=$(toml_get "$main_config_t" patches-source) || DEF_PATCHES_SRC="ReVanced/revanced-patches"
-DEF_CLI_SRC=$(toml_get "$main_config_t" cli-source) || DEF_CLI_SRC="ReVanced/revanced-cli"
-DEF_RV_BRAND=$(toml_get "$main_config_t" rv-brand) || DEF_RV_BRAND="ReVanced"
+DEF_PATCHES_SRC=$(toml_get "$main_config_t" patches-source) || DEF_PATCHES_SRC="Reseam/patches"
 mkdir -p "$TEMP_DIR" "$BUILD_DIR"
 
 if [ "${2-}" = "--config-update" ]; then
 	config_update
 	exit 0
+fi
+
+: >"${TEMP_DIR}/failed-patch-sources"
+if [ -z "${PREVIOUS_BUILD_LOG-}" ]; then
+	PREVIOUS_BUILD_LOG="${TEMP_DIR}/previous-build.md"
+	if [ -f build.md ]; then
+		cp -f build.md "$PREVIOUS_BUILD_LOG"
+	else
+		: >"$PREVIOUS_BUILD_LOG"
+	fi
+elif [ ! -f "$PREVIOUS_BUILD_LOG" ]; then
+	: >"$PREVIOUS_BUILD_LOG"
 fi
 
 : >build.md
@@ -50,9 +58,6 @@ fi
 if ((COMPRESSION_LEVEL > 9)) || ((COMPRESSION_LEVEL < 0)); then abort "compression-level must be within 0-9"; fi
 
 rm -rf module/bin/*/tmp.*
-for file in "$TEMP_DIR"/*/changelog.md; do
-	[ -f "$file" ] && : >"$file"
-done
 
 mkdir -p ${MODULE_TEMPLATE_DIR}/bin/arm64 ${MODULE_TEMPLATE_DIR}/bin/arm ${MODULE_TEMPLATE_DIR}/bin/x86 ${MODULE_TEMPLATE_DIR}/bin/x64
 gh_dl "${MODULE_TEMPLATE_DIR}/bin/arm64/cmpr" "https://github.com/j-hc/cmpr/releases/latest/download/cmpr-arm64-v8a"
@@ -61,6 +66,10 @@ gh_dl "${MODULE_TEMPLATE_DIR}/bin/x86/cmpr" "https://github.com/j-hc/cmpr/releas
 gh_dl "${MODULE_TEMPLATE_DIR}/bin/x64/cmpr" "https://github.com/j-hc/cmpr/releases/latest/download/cmpr-x86_64"
 
 idx=0
+BUILD_METADATA='{"patches":{},"cli":{}}'
+HAS_RESEAM=false
+HAS_RVX=false
+HAS_RESEAM_CLI=false
 for table_name in $(toml_get_table_names); do
 	if [ -z "$table_name" ]; then continue; fi
 	t=$(toml_get_table "$table_name")
@@ -72,20 +81,58 @@ for table_name in $(toml_get_table_names); do
 		idx=$((idx - 1))
 	fi
 
-	declare -A app_args
+	declare -A app_args=()
+	patcher=$(toml_get "$t" patcher) || patcher=reseam
+	if [ "$patcher" != reseam ]; then
+		abort "ERROR: patcher '${patcher}' is not valid for '${table_name}': only 'reseam' is supported"
+	fi
 	patches_src=$(toml_get "$t" patches-source) || patches_src=$DEF_PATCHES_SRC
 	patches_ver=$(toml_get "$t" patches-version) || patches_ver=$DEF_PATCHES_VER
-	cli_src=$(toml_get "$t" cli-source) || cli_src=$DEF_CLI_SRC
-	cli_ver=$(toml_get "$t" cli-version) || cli_ver=$DEF_CLI_VER
-
-	if ! PREBUILTS="$(get_prebuilts "$cli_src" "$cli_ver" "$patches_src" "$patches_ver")"; then
-		epr "Could not get prebuilts"
+	HAS_RESEAM_CLI=true
+	cli_src=$(toml_get "$t" reseam-cli-source) || cli_src="Reseam/reseam"
+	cli_ver=$(toml_get "$t" reseam-cli-version) || cli_ver="latest"
+	configured_reseam_index_url=$(toml_get "$t" reseam-index-url) || :
+	[ -z "$configured_reseam_index_url" ] || [[ "$configured_reseam_index_url" == https://* ]] || abort --silent
+	jq -e '(.["reseam-args"] // []) | (type == "array" and all(.[]; type == "string"))' <<<"$t" >/dev/null ||
+		abort --silent
+	[ -z "$(toml_get "$t" patcher-args || :)" ] ||
+		abort --silent
+	jq -e 'any((.["reseam-args"] // [])[]; startswith("--bundle") or startswith("--trust") or startswith("--output") or startswith("--keystore") or startswith("--key") or startswith("--cert") or startswith("--abi"))' <<<"$t" >/dev/null &&
+		abort --silent
+	if [ "$patches_src" = "anddea/revanced-patches" ]; then
+		HAS_RVX=true
+	elif [ "$patches_src" = "Reseam/patches" ]; then
+		HAS_RESEAM=true
+	fi
+	if ! PREBUILTS="$(get_reseam_prebuilts "$cli_src" "$cli_ver" "$patches_src" "$patches_ver" "$configured_reseam_index_url")"; then
+		epr "Could not get Reseam CLI and bundle"
+		log_failed_build "$table_name" "$patches_src" "$patches_ver"
 		continue
 	fi
-	read -r patches_jar cli_jar <<<"$PREBUILTS"
+	read -r cli_jar cli_tag patches_jar patches_tag reseam_index_url <<<"$PREBUILTS"
+
+	patches_key="${patches_src}@${patches_ver}"
+	cli_key="${cli_src}@${cli_ver}"
+	BUILD_METADATA=$(jq \
+		--arg patches_key "$patches_key" \
+		--arg patches_tag "$patches_tag" \
+		--arg patches_asset "$(basename "$patches_jar")" \
+		--arg patches_releases "https://github.com/${patches_src}/releases" \
+		--arg cli_key "$cli_key" \
+		--arg cli_tag "$cli_tag" \
+		--arg cli_asset "$(basename "$cli_jar")" \
+		--arg cli_releases "https://github.com/${cli_src}/releases" \
+		'.patches[$patches_key] = {version: $patches_tag, asset: $patches_asset, releases: $patches_releases}
+		| .cli[$cli_key] = {version: $cli_tag, asset: $cli_asset, releases: $cli_releases}' \
+		<<<"$BUILD_METADATA")
 	app_args[cli]=$cli_jar
 	app_args[ptjar]=$patches_jar
-	app_args[rv_brand]=$(toml_get "$t" rv-brand) || app_args[rv_brand]=$DEF_RV_BRAND
+	app_args[patches_src]=$patches_src
+	app_args[patches_ver]=$patches_ver
+	app_args[patches_tag]=$patches_tag
+	app_args[reseam_index_url]=${reseam_index_url-}
+	app_args[reseam_args]=$(jq -c '.["reseam-args"] // []' <<<"$t")
+	app_args[rv_brand]=$(toml_get "$t" rv-brand) || app_args[rv_brand]=Reseam
 
 	app_args[excluded_patches]=$(toml_get "$t" excluded-patches) || app_args[excluded_patches]=""
 	if [ -n "${app_args[excluded_patches]}" ] && [[ ${app_args[excluded_patches]} != *'"'* ]]; then abort "patch names inside excluded-patches must be quoted"; fi
@@ -156,13 +203,31 @@ for table_name in $(toml_get_table_names); do
 	fi
 done
 wait
+if [ -s "${TEMP_DIR}/failed-patch-sources" ]; then
+	while IFS= read -r failed_patch_key; do
+		BUILD_METADATA=$(jq --arg key "$failed_patch_key" 'del(.patches[$key])' <<<"$BUILD_METADATA")
+	done < <(sort -u "${TEMP_DIR}/failed-patch-sources")
+fi
+rm -f "${TEMP_DIR}/failed-patch-sources"
+format_build_log
 _clean_tmp
 if [ -z "$(ls -A1 "${BUILD_DIR}")" ]; then abort "All builds failed."; fi
+printf '%s\n' "$BUILD_METADATA" >build-meta.json
 
-log "\nInstall [ReVanced GmsCore](https://github.com/ReVanced/GmsCore/releases) or [MicroG-RE](https://github.com/WSTxda/MicroG-RE/releases) for non-root YouTube and YT Music APKs"
-log "Use [zygisk-detach](https://github.com/j-hc/zygisk-detach) to detach YouTube and YT Music modules from Play Store"
-log "\n[revanced-magisk-module](https://github.com/j-hc/revanced-magisk-module)\n"
-log "$(cat "$TEMP_DIR"/*/changelog.md)"
+if [ "$HAS_RESEAM_CLI" = true ]; then
+	log "\nInstall [MicroG](https://github.com/Reseam/gmscore/releases) for Non-Root YouTube and YT Music APKs"
+fi
+log "Install [zygisk-detach](https://github.com/j-hc/zygisk-detach/releases) to detach YouTube and YT Music modules from Play Store"
+if [ "$HAS_RVX" = true ]; then
+	log "Patches: [RVX](https://github.com/anddea/revanced-patches)"
+fi
+if [ "$HAS_RESEAM" = true ]; then
+	log "Patches: [Reseam](https://github.com/Reseam/patches)"
+fi
+if [ "$HAS_RESEAM_CLI" = true ]; then
+	log "CLI: [Reseam](https://github.com/Reseam/reseam)"
+fi
+log "\n[revanced-extended-module](https://github.com/Tenn888/revanced-extended-module)\n"
 
 SKIPPED=$(cat "$TEMP_DIR"/skipped 2>/dev/null || :)
 if [ -n "$SKIPPED" ]; then
@@ -170,4 +235,5 @@ if [ -n "$SKIPPED" ]; then
 	log "$SKIPPED"
 fi
 
+merge_build_log
 pr "Done"

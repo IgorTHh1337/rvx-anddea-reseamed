@@ -1,8 +1,8 @@
 enable-module-update = true # set this to false if you do not want to receive updates for the module in magisk app
 parallel-jobs = 1
 
-patches-version = "v4.4.0-dev.7"
-cli-source = "MorpheApp/morphe-cli"
+patches-version = "v5.0.0-dev.4"
+
 
 # add 'enabled = false' for not patching a specific app or remove it from the config
 # see https://github.com/j-hc/revanced-magisk-module/blob/main/CONFIG.md for more detailed explanations
@@ -17,8 +17,8 @@ patches-source = "anddea/revanced-patches"
 rv-brand = "anddea Morphe"
 build-mode = "apk"
 version = "21.39.525"
-included-patches = "'MaterialYou'"
-patcher-args = "-e 'Custom branding icon for YouTube' -e 'Custom header for YouTube' -e 'GmsCore support' -OpackageNameYouTube=app.revanced.android.youtube "
+included-patches = "'Custom branding for YouTube'"
+reseam-args = ["--option", "GmsCore support.packageNameYouTube=app.revanced.android.youtube"]
 
 [AnddeaYouTubeMusicRVXAPK]
 archive-dlurl = "https://archive.org/download/thh-apks/ytm"
@@ -28,7 +28,7 @@ rv-brand = "anddea Morphe"
 arch = "both"
 build-mode = "apk"
 version = "9.40.51"
-patcher-args = "-e 'Custom branding icon for YouTube Music' -e 'Custom header for YouTube Music' -e 'GmsCore support' -OpackageNameYouTubeMusic=app.revanced.android.apps.youtube.music "
+reseam-args = ["--option", "GmsCore support.packageNameYouTubeMusic=app.revanced.android.apps.youtube.music"]
 
 
 
