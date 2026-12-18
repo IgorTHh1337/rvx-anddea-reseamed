@@ -1,6 +1,9 @@
 name: Build Modules
 on:
   workflow_call:
+    secrets:
+      RESEAM_SIGNING_KEYPAIR:
+        required: true
     inputs:
       from_ci:
         type: boolean
@@ -72,6 +75,25 @@ jobs:
           TAG=$(gh release list -L 1 --json tagName --jq '.[0].tagName // "0"')
           echo "NEXT_VER_CODE=$((TAG + 1))" >> "$GITHUB_OUTPUT"
 
+      - name: Restore APK signing key
+        env:
+          SIGNING_KEYPAIR: ${{ secrets.RESEAM_SIGNING_KEYPAIR }}
+        run: |
+          set -euo pipefail
+          if [ -z "$SIGNING_KEYPAIR" ]; then
+            echo "::error::Set the RESEAM_SIGNING_KEYPAIR Actions secret before building."
+            exit 1
+          fi
+          umask 077
+          signing_dir="$RUNNER_TEMP/reseam-signing"
+          mkdir -p "$signing_dir"
+          printf '%s' "$SIGNING_KEYPAIR" | jq -er '.pk8 | select(type == "string" and length > 0)' | base64 --decode > "$signing_dir/signing.pk8"
+          printf '%s' "$SIGNING_KEYPAIR" | jq -er '.der | select(type == "string" and length > 0)' | base64 --decode > "$signing_dir/signing.der"
+          if ! cmp -s <(openssl pkey -inform DER -in "$signing_dir/signing.pk8" -pubout) <(openssl x509 -inform DER -in "$signing_dir/signing.der" -pubkey -noout); then
+            echo "::error::Signing key and certificate do not match."
+            exit 1
+          fi
+          echo "RESEAM_SIGNING_DIR=$signing_dir" >> "$GITHUB_ENV"
       - name: Build modules/APKs
         run: if [ -f "config.json" ]; then ./build.sh config.json; else ./build.sh config.toml; fi
         env:
