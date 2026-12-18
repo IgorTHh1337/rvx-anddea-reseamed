@@ -23,8 +23,8 @@ Use [**zygisk-detach**](https://github.com/j-hc/zygisk-detach) to detach YouTube
 
 ## To include/exclude patches or patch other apps
 
- * Star the original [j-hc's repo](https://github.com/j-hc/revanced-magisk-module) :eyes:
- * Use the j-hc's repo as a [template](https://github.com/new?template_name=revanced-magisk-module&template_owner=j-hc)
+ * Star the original [j-hc's](https://github.com/j-hc/revanced-magisk-module) and [Tenn888's](https://github.com/Tenn888/revanced-extended-module) repos :eyes:
+ * Use the Tenn888's repo as a [template](https://github.com/new?template_name=revanced-extended-module&template_owner=Tenn888)
  * Customize [`config.toml`](./config.toml) using [rvmm-config-gen](https://j-hc.github.io/rvmm-config-gen/)
  * Run the build [workflow](../../actions/workflows/build.yml)
  * Grab your modules and APKs from [releases](../../releases)
