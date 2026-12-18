@@ -89,6 +89,10 @@ jobs:
           mkdir -p "$signing_dir"
           printf '%s' "$SIGNING_KEYPAIR" | jq -er '.pk8 | select(type == "string" and length > 0)' | base64 --decode > "$signing_dir/signing.pk8"
           printf '%s' "$SIGNING_KEYPAIR" | jq -er '.der | select(type == "string" and length > 0)' | base64 --decode > "$signing_dir/signing.der"
+          if ! openssl pkey -inform DER -in "$signing_dir/signing.pk8" -pubout | openssl pkey -pubin -text -noout | grep -q 'ASN1 OID: prime256v1'; then
+            echo "::error::Reseam requires an ECDSA P-256 signing key."
+            exit 1
+          fi
           if ! cmp -s <(openssl pkey -inform DER -in "$signing_dir/signing.pk8" -pubout) <(openssl x509 -inform DER -in "$signing_dir/signing.der" -pubkey -noout); then
             echo "::error::Signing key and certificate do not match."
             exit 1
