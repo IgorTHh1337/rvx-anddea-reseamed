@@ -215,7 +215,7 @@ if [ -z "$(ls -A1 "${BUILD_DIR}")" ]; then abort "All builds failed."; fi
 printf '%s\n' "$BUILD_METADATA" >build-meta.json
 
 if [ "$HAS_RESEAM_CLI" = true ]; then
-	log "\nInstall [MicroG](https://github.com/Reseam/gmscore/releases) for Non-Root YouTube and YT Music APKs"
+	log "\nInstall [Reseam GmsCore](https://github.com/Reseam/gmscore/releases), [ReVanced GmsCore](https://github.com/ReVanced/GmsCore/releases) or [MicroG-RE](https://github.com/WSTxda/MicroG-RE/releases) for non-root YouTube and YT Music APKs"
 fi
 log "Install [zygisk-detach](https://github.com/j-hc/zygisk-detach/releases) to detach YouTube and YT Music modules from Play Store"
 if [ "$HAS_RVX" = true ]; then
