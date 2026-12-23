@@ -9,12 +9,17 @@
       "version": "5.0.0-dev.5",
       "asset": "revanced-patches-5.0.0-dev.5.reseam",
       "releases": "https://github.com/anddea/revanced-patches/releases"
+    },
+    "anddea/revanced-patches@v5.0.0-dev.6": {
+      "version": "5.0.0-dev.6",
+      "asset": "revanced-patches-5.0.0-dev.6.reseam",
+      "releases": "https://github.com/anddea/revanced-patches/releases"
     }
   },
   "cli": {
     "Reseam/reseam@latest": {
-      "version": "1.6.1",
-      "asset": "reseam-1.6.1-linux-x64",
+      "version": "1.7.0",
+      "asset": "reseam-1.7.0-linux-x64",
       "releases": "https://github.com/Reseam/reseam/releases"
     }
   }
