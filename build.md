@@ -6,6 +6,6 @@ CLI: [Reseam](https://github.com/Reseam/reseam)
 
 [revanced-extended-module](https://github.com/Tenn888/revanced-extended-module)
 
-AnddeaYouTubeRVXAPK, 5.0.0-dev.6
-AnddeaYouTubeMusicRVXAPK (arm64-v8a), 5.0.0-dev.6
-AnddeaYouTubeMusicRVXAPK (arm-v7a), 5.0.0-dev.6
+AnddeaYouTubeRVXAPK, 5.0.0-dev.7
+AnddeaYouTubeMusicRVXAPK (arm64-v8a), 5.0.0-dev.7
+AnddeaYouTubeMusicRVXAPK (arm-v7a), 5.0.0-dev.7
