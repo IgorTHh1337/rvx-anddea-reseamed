@@ -19,6 +19,11 @@
       "version": "5.0.0-dev.7",
       "asset": "revanced-patches-5.0.0-dev.7.reseam",
       "releases": "https://github.com/anddea/revanced-patches/releases"
+    },
+    "anddea/revanced-patches@v5.0.0": {
+      "version": "5.0.0",
+      "asset": "revanced-patches-5.0.0.reseam",
+      "releases": "https://github.com/anddea/revanced-patches/releases"
     }
   },
   "cli": {
