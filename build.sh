@@ -141,6 +141,11 @@ for table_name in $(toml_get_table_names); do
 	app_args[exclusive_patches]=$(toml_get "$t" exclusive-patches) && vtf "${app_args[exclusive_patches]}" "exclusive-patches" || app_args[exclusive_patches]=false
 	app_args[version]=$(toml_get "$t" version) || app_args[version]="auto"
 	app_args[app_name]=$(toml_get "$t" app-name) || app_args[app_name]=$table_name
+	app_args[signing_profile]=$(toml_get "$t" signing-profile) || app_args[signing_profile]=default
+	case "${app_args[signing_profile]}" in
+		default|webview-youtube|webview-music) ;;
+		*) abort "Unknown signing-profile for '$table_name'" ;;
+	esac
 	app_args[patcher_args]=$(toml_get "$t" patcher-args) || app_args[patcher_args]=""
 	app_args[table]=$table_name
 	app_args[build_mode]=$(toml_get "$t" build-mode) && {
@@ -215,7 +220,7 @@ if [ -z "$(ls -A1 "${BUILD_DIR}")" ]; then abort "All builds failed."; fi
 printf '%s\n' "$BUILD_METADATA" >build-meta.json
 
 if [ "$HAS_RESEAM_CLI" = true ]; then
-	log "\nInstall [Reseam GmsCore](https://github.com/Reseam/gmscore/releases), [ReVanced GmsCore](https://github.com/ReVanced/GmsCore/releases) or [MicroG-RE](https://github.com/WSTxda/MicroG-RE/releases) for non-root YouTube and YT Music APKs"
+	log "\nChoose the matching sign-in build: ReVanced GmsCore / MicroG-RE, Reseam GmsCore, Reseam Keyring, or WebView. See [variant instructions](https://github.com/IgorTHh1337/rvx-anddea-reseamed/blob/main/VARIANTS.md)."
 fi
 log "Install [zygisk-detach](https://github.com/j-hc/zygisk-detach/releases) to detach YouTube and YT Music modules from Play Store"
 if [ "$HAS_RVX" = true ]; then

@@ -1,34 +1,125 @@
-enable-module-update = true # set this to false if you do not want to receive updates for the module in magisk app
+enable-module-update = true
 parallel-jobs = 1
 
+patches-source = "anddea/revanced-patches"
 patches-version = "v5.0.0"
 
+# Each APK profile has a distinct package name. Root modules use the stock package.
+# WebView profiles use separate signing identities configured in the Actions workflow.
 
-# add 'enabled = false' for not patching a specific app or remove it from the config
-# see https://github.com/j-hc/revanced-magisk-module/blob/main/CONFIG.md for more detailed explanations
-
-# you can use rvmm-config-gen to generate a config
-
-#Stock Icon
-
-[AnddeaYouTubeRVXAPK]
+[AnddeaYouTubeReVancedGmsCore]
+app-name = "YouTube"
 archive-dlurl = "https://archive.org/download/thh-apks/yt"
-patches-source = "anddea/revanced-patches"
-rv-brand = "anddea Reseamed"
-build-mode = "apk"
+rv-brand = "anddea ReVanced GmsCore"
 version = "21.39.525"
-included-patches = "'Custom branding for YouTube'"
-reseam-args = ["--option", "GmsCore support.packageNameYouTube=app.revanced.android.youtube"]
-
-[AnddeaYouTubeMusicRVXAPK]
-archive-dlurl = "https://archive.org/download/thh-apks/ytm"
-patches-source = "anddea/revanced-patches"
-integrations-source = "anddea/revanced-integrations"
-rv-brand = "anddea Reseamed"
-arch = "both"
 build-mode = "apk"
+included-patches = "'Custom branding for YouTube'"
+reseam-args = [
+  "--option", "GmsCore support.gmsCoreVendorGroupId=app.revanced",
+  "--option", "GmsCore support.packageNameYouTube=app.revanced.android.youtube"
+]
+
+[AnddeaYouTubeReseamGmsCore]
+app-name = "YouTube"
+archive-dlurl = "https://archive.org/download/thh-apks/yt"
+rv-brand = "anddea Reseam GmsCore"
+version = "21.39.525"
+build-mode = "apk"
+included-patches = "'Custom branding for YouTube'"
+reseam-args = [
+  "--option", "GmsCore support.gmsCoreVendorGroupId=app.reseam",
+  "--option", "GmsCore support.packageNameYouTube=anddea.reseamed.youtube"
+]
+
+[AnddeaYouTubeReseamKeyring]
+app-name = "YouTube"
+archive-dlurl = "https://archive.org/download/thh-apks/yt"
+rv-brand = "anddea Keyring"
+version = "21.39.525"
+build-mode = "apk"
+included-patches = "'Custom branding for YouTube'"
+reseam-args = [
+  "--option", "GmsCore support.gmsCoreVendorGroupId=app.reseam",
+  "--option", "GmsCore support.packageNameYouTube=app.reseam.android.youtube"
+]
+
+[AnddeaYouTubeWebView]
+app-name = "YouTube"
+archive-dlurl = "https://archive.org/download/thh-apks/yt"
+rv-brand = "anddea WebView"
+version = "21.39.525"
+build-mode = "apk"
+included-patches = "'Custom branding for YouTube' 'WebView sign-in'"
+reseam-args = [
+  "--option", "GmsCore support.gmsCoreVendorGroupId=app.reseam",
+  "--option", "GmsCore support.packageNameYouTube=anddea.webview.youtube"
+]
+signing-profile = "webview-youtube"
+
+[AnddeaYouTubeRoot]
+app-name = "YouTube"
+archive-dlurl = "https://archive.org/download/thh-apks/yt"
+rv-brand = "anddea Reseamed Root"
+version = "21.39.525"
+build-mode = "module"
+module-prop-name = "anddea-yt-reseamed"
+included-patches = "'Custom branding for YouTube'"
+
+[AnddeaYouTubeMusicReVancedGmsCore]
+app-name = "YouTube Music"
+archive-dlurl = "https://archive.org/download/thh-apks/ytm"
+rv-brand = "anddea ReVanced GmsCore"
 version = "9.40.51"
-reseam-args = ["--option", "GmsCore support.packageNameYouTubeMusic=app.revanced.android.apps.youtube.music"]
+build-mode = "apk"
+arch = "both"
+reseam-args = [
+  "--option", "GmsCore support.gmsCoreVendorGroupId=app.revanced",
+  "--option", "GmsCore support.packageNameYouTubeMusic=app.revanced.android.apps.youtube.music"
+]
 
+[AnddeaYouTubeMusicReseamGmsCore]
+app-name = "YouTube Music"
+archive-dlurl = "https://archive.org/download/thh-apks/ytm"
+rv-brand = "anddea Reseam GmsCore"
+version = "9.40.51"
+build-mode = "apk"
+arch = "both"
+reseam-args = [
+  "--option", "GmsCore support.gmsCoreVendorGroupId=app.reseam",
+  "--option", "GmsCore support.packageNameYouTubeMusic=anddea.reseamed.youtube.music"
+]
 
+[AnddeaYouTubeMusicReseamKeyring]
+app-name = "YouTube Music"
+archive-dlurl = "https://archive.org/download/thh-apks/ytm"
+rv-brand = "anddea Keyring"
+version = "9.40.51"
+build-mode = "apk"
+arch = "both"
+reseam-args = [
+  "--option", "GmsCore support.gmsCoreVendorGroupId=app.reseam",
+  "--option", "GmsCore support.packageNameYouTubeMusic=app.reseam.android.apps.youtube.music"
+]
 
+[AnddeaYouTubeMusicWebView]
+app-name = "YouTube Music"
+archive-dlurl = "https://archive.org/download/thh-apks/ytm"
+rv-brand = "anddea WebView"
+version = "9.40.51"
+build-mode = "apk"
+arch = "both"
+included-patches = "'WebView sign-in'"
+reseam-args = [
+  "--option", "GmsCore support.gmsCoreVendorGroupId=app.reseam",
+  "--option", "GmsCore support.packageNameYouTubeMusic=anddea.webview.youtube.music"
+]
+signing-profile = "webview-music"
+
+[AnddeaYouTubeMusicRoot]
+app-name = "YouTube Music"
+archive-dlurl = "https://archive.org/download/thh-apks/ytm"
+rv-brand = "anddea Reseamed Root"
+version = "9.40.51"
+build-mode = "module"
+arch = "both"
+module-prop-name = "anddea-ytm-reseamed"

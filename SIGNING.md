@@ -79,10 +79,20 @@ gh secret set RESEAM_SIGNING_KEYPAIR --repo OWNER/REPO \
 
 Replace `OWNER/REPO` with your repository. If another workflow calls `build.yml`, pass the secret to the reusable workflow as well.
 
+### Separate WebView signing identities
+
+The WebView YouTube and YouTube Music builds each require a separate P-256 key pair. The workflow rejects reused keys. Generate two additional pairs using the instructions above, changing the private directory name each time, for example to `~/.reseam-signing-webview-youtube` and `~/.reseam-signing-webview-music`.
+
+Save the complete JSON for each pair as its own repository Actions secret.
+
+- `RESEAM_WEBVIEW_YOUTUBE_KEYPAIR` for YouTube
+- `RESEAM_WEBVIEW_MUSIC_KEYPAIR` for YouTube Music
+
+Keep each key private and use it only for its intended WebView app. Never reuse the regular signing key for a WebView build. See [VARIANTS.md](VARIANTS.md) for the sign-in and module choices.
 ## Build and verify
 
 1. Confirm your build settings in `config.toml`.
-2. Confirm `RESEAM_SIGNING_KEYPAIR` exists under Actions secrets.
+2. Confirm all three signing secrets exist under Actions secrets.
 3. Open **Actions → Build Modules → Run workflow** and select the intended branch.
 4. Inspect the run. The workflow restores the key, builds the configured profiles, and uploads a release on success. It also updates the `update` branch.
 5. Download the matching APK from the release. For a non-root YouTube or YouTube Music build, install a compatible GmsCore as described in the release notes.

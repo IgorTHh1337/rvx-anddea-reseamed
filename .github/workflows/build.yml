@@ -4,6 +4,10 @@ on:
     secrets:
       RESEAM_SIGNING_KEYPAIR:
         required: true
+      RESEAM_WEBVIEW_YOUTUBE_KEYPAIR:
+        required: true
+      RESEAM_WEBVIEW_MUSIC_KEYPAIR:
+        required: true
     inputs:
       from_ci:
         type: boolean
@@ -75,29 +79,51 @@ jobs:
           TAG=$(gh release list -L 1 --json tagName --jq '.[0].tagName // "0"')
           echo "NEXT_VER_CODE=$((TAG + 1))" >> "$GITHUB_OUTPUT"
 
-      - name: Restore APK signing key
+      - name: Restore APK signing keys
         env:
           SIGNING_KEYPAIR: ${{ secrets.RESEAM_SIGNING_KEYPAIR }}
+          WEBVIEW_YOUTUBE_KEYPAIR: ${{ secrets.RESEAM_WEBVIEW_YOUTUBE_KEYPAIR }}
+          WEBVIEW_MUSIC_KEYPAIR: ${{ secrets.RESEAM_WEBVIEW_MUSIC_KEYPAIR }}
         run: |
           set -euo pipefail
-          if [ -z "$SIGNING_KEYPAIR" ]; then
-            echo "::error::Set the RESEAM_SIGNING_KEYPAIR Actions secret before building."
-            exit 1
-          fi
           umask 077
-          signing_dir="$RUNNER_TEMP/reseam-signing"
-          mkdir -p "$signing_dir"
-          printf '%s' "$SIGNING_KEYPAIR" | jq -er '.pk8 | select(type == "string" and length > 0)' | base64 --decode > "$signing_dir/signing.pk8"
-          printf '%s' "$SIGNING_KEYPAIR" | jq -er '.der | select(type == "string" and length > 0)' | base64 --decode > "$signing_dir/signing.der"
-          if ! openssl pkey -inform DER -in "$signing_dir/signing.pk8" -pubout | openssl pkey -pubin -text -noout | grep -q 'ASN1 OID: prime256v1'; then
-            echo "::error::Reseam requires an ECDSA P-256 signing key."
+          restore_signing_pair() {
+            local pair="$1" dir="$2" name="$3"
+            if [ -z "$pair" ]; then
+              echo "::error::Set the $name Actions secret before building."
+              exit 1
+            fi
+            mkdir -p "$dir"
+            printf '%s' "$pair" | jq -er '.pk8 | select(type == "string" and length > 0)' | base64 --decode > "$dir/signing.pk8"
+            printf '%s' "$pair" | jq -er '.der | select(type == "string" and length > 0)' | base64 --decode > "$dir/signing.der"
+            if ! openssl pkey -inform DER -in "$dir/signing.pk8" -pubout | openssl pkey -pubin -text -noout | grep -q 'ASN1 OID: prime256v1'; then
+              echo "::error::$name requires an ECDSA P-256 key."
+              exit 1
+            fi
+            if ! cmp -s <(openssl pkey -inform DER -in "$dir/signing.pk8" -pubout) <(openssl x509 -inform DER -in "$dir/signing.der" -pubkey -noout); then
+              echo "::error::$name key and certificate do not match."
+              exit 1
+            fi
+          }
+          public_key() {
+            openssl pkey -inform DER -in "$1/signing.pk8" -pubout
+          }
+          default_dir="$RUNNER_TEMP/reseam-signing"
+          youtube_dir="$RUNNER_TEMP/reseam-signing-webview-youtube"
+          music_dir="$RUNNER_TEMP/reseam-signing-webview-music"
+          restore_signing_pair "$SIGNING_KEYPAIR" "$default_dir" RESEAM_SIGNING_KEYPAIR
+          restore_signing_pair "$WEBVIEW_YOUTUBE_KEYPAIR" "$youtube_dir" RESEAM_WEBVIEW_YOUTUBE_KEYPAIR
+          restore_signing_pair "$WEBVIEW_MUSIC_KEYPAIR" "$music_dir" RESEAM_WEBVIEW_MUSIC_KEYPAIR
+          if cmp -s <(public_key "$default_dir") <(public_key "$youtube_dir") ||
+             cmp -s <(public_key "$default_dir") <(public_key "$music_dir") ||
+             cmp -s <(public_key "$youtube_dir") <(public_key "$music_dir"); then
+            echo "::error::WebView signing keys must be distinct from each other and the default key."
             exit 1
           fi
-          if ! cmp -s <(openssl pkey -inform DER -in "$signing_dir/signing.pk8" -pubout) <(openssl x509 -inform DER -in "$signing_dir/signing.der" -pubkey -noout); then
-            echo "::error::Signing key and certificate do not match."
-            exit 1
-          fi
-          echo "RESEAM_SIGNING_DIR=$signing_dir" >> "$GITHUB_ENV"
+          echo "RESEAM_SIGNING_DIR=$default_dir" >> "$GITHUB_ENV"
+          echo "RESEAM_WEBVIEW_YOUTUBE_SIGNING_DIR=$youtube_dir" >> "$GITHUB_ENV"
+          echo "RESEAM_WEBVIEW_MUSIC_SIGNING_DIR=$music_dir" >> "$GITHUB_ENV"
+
       - name: Build modules/APKs
         run: if [ -f "config.json" ]; then ./build.sh config.json; else ./build.sh config.toml; fi
         env:

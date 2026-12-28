@@ -978,6 +978,17 @@ build_rv_impl() {
 		patches_ver="${patches_ver%.reseam}"
 	fi
 
+	local profile_signing_dir="${RESEAM_SIGNING_DIR:-${CWD}/keys/reseam}"
+	case "${args[signing_profile]:-default}" in
+		default) ;;
+		webview-youtube) profile_signing_dir=${RESEAM_WEBVIEW_YOUTUBE_SIGNING_DIR-} ;;
+		webview-music) profile_signing_dir=${RESEAM_WEBVIEW_MUSIC_SIGNING_DIR-} ;;
+		*) epr "Unknown signing profile"; return 1 ;;
+	esac
+	if [ "${args[signing_profile]:-default}" != default ] && { [ -z "$profile_signing_dir" ] || [ ! -f "$profile_signing_dir/signing.pk8" ] || [ ! -f "$profile_signing_dir/signing.der" ]; }; then
+		epr "Signing identity missing for ${args[signing_profile]}"
+		return 1
+	fi
 	local patcher_args patched_apk build_mode
 	local rv_brand_f=${args[rv_brand],,}
 	rv_brand_f=${rv_brand_f// /-}
@@ -1000,7 +1011,7 @@ build_rv_impl() {
 		local apk_output="${BUILD_DIR}/${app_name_l}-${rv_brand_f}-v${version_f}-${arch_f}.apk"
 		if [ "${NORB:-}" != true ] || { [ ! -f "$patched_apk" ] && [ ! -f "$apk_output" ]; }; then
 			local patch_status=0
-			patch_apk "$stock_apk" "$patched_apk" "" "${args[cli]}" "${args[ptjar]}" reseam \
+			RESEAM_SIGNING_DIR="$profile_signing_dir" patch_apk "$stock_apk" "$patched_apk" "" "${args[cli]}" "${args[ptjar]}" reseam \
 				"${args[reseam_index_url]}" "${patcher_args[@]}" || patch_status=$?
 			if [ "$patch_status" -ne 0 ]; then
 				epr "Building '${table}' failed!"
