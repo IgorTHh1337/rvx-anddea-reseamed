@@ -6,6 +6,19 @@ CLI: [Reseam](https://github.com/Reseam/reseam)
 
 [revanced-extended-module](https://github.com/Tenn888/revanced-extended-module)
 
-AnddeaYouTubeRVXAPK, 5.0.0
-AnddeaYouTubeMusicRVXAPK (arm64-v8a), 5.0.0
-AnddeaYouTubeMusicRVXAPK (arm-v7a), 5.0.0
+AnddeaYouTubeReVancedGmsCore, 5.0.0
+AnddeaYouTubeReseamGmsCore, 5.0.0
+AnddeaYouTubeReseamKeyring, 5.0.0
+AnddeaYouTubeWebView, 5.0.0
+AnddeaYouTubeRoot, 5.0.0
+AnddeaYouTubeMusicReVancedGmsCore (arm64-v8a), 5.0.0
+AnddeaYouTubeMusicReVancedGmsCore (arm-v7a), 5.0.0
+AnddeaYouTubeMusicReseamGmsCore (arm64-v8a), 5.0.0
+AnddeaYouTubeMusicReseamGmsCore (arm-v7a), 5.0.0
+AnddeaYouTubeMusicReseamKeyring (arm64-v8a), 5.0.0
+AnddeaYouTubeMusicReseamKeyring (arm-v7a), 5.0.0
+AnddeaYouTubeMusicWebView (arm64-v8a), 5.0.0
+AnddeaYouTubeMusicWebView (arm-v7a), 5.0.0
+AnddeaYouTubeMusicRoot (arm64-v8a), 5.0.0
+AnddeaYouTubeMusicRoot (arm-v7a), 5.0.0
+Choose the matching sign-in build: ReVanced GmsCore / MicroG-RE, Reseam GmsCore, Reseam Keyring, or WebView. See [variant instructions](https://github.com/IgorTHh1337/rvx-anddea-reseamed/blob/main/VARIANTS.md).
