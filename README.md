@@ -42,12 +42,12 @@ You can consider using [rvmm-zygisk-mount](https://github.com/j-hc/rvmm-zygisk-m
 ## Building Locally
 ### On Termux
 ```console
-bash <(curl -sSf https://raw.githubusercontent.com/IgorTHh1337/rvx-magisk-kek/main/build-termux.sh)
+bash <(curl -sSf https://raw.githubusercontent.com/IgorTHh1337/rvx-anddea-reseamed/main/build-termux.sh)
 ```
 
 ### On Linux
 ```console
-$ git clone https://github.com/IgorTHh1337/rvx-magisk-kek --depth 1
-$ cd revanced-magisk-module
+$ git clone https://github.com/IgorTHh1337/rvx-anddea-reseamed --depth 1
+$ cd rvx-anddea-reseamed
 $ ./build.sh
 ```
